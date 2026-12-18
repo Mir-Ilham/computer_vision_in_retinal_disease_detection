@@ -1,3 +1,7 @@
+# Data Cache
+mured_cache/
+synthetic_cache/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
