@@ -1,6 +1,7 @@
 # Data Cache
 mured_cache/
 synthetic_cache/
+RETFound/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
