@@ -257,7 +257,8 @@ def _build_parts(cfg: Dict[str, Any], fold: int) -> _Parts:
     sampler_indices = None
     if loss_name == "lp_ros":
         ratio = float(hp.pop("ratio", 0.1))
-        ext = np.asarray(losses_mod.lp_ros_indices(labels[train_idx], train_idx, ratio=ratio, seed=seed),
+        # lp_ros_indices takes the FULL label array plus the global training indices.
+        ext = np.asarray(losses_mod.lp_ros_indices(labels, train_idx, ratio=ratio, seed=seed),
                          dtype=np.int64)
         assert ext.ndim == 1 and len(ext) >= len(train_idx) and np.isin(ext, train_idx).all(), \
             "lp_ros_indices must return global indices that all belong to the training split"

@@ -3,7 +3,8 @@
 Assumptions (adapt load_cache / load_folds if your files differ):
   * cache_dir holds images.npy (uint8 [N,224,224,3], RGB, FOV-cropped and
     resized), labels.npy ([N,20], 0/1, LABELS order) and ids.json (list of N
-    ids; ids.txt with one id per line is also accepted).
+    ids; ids.txt with one id per line, or ids.csv with an "id" column in row
+    order, are also accepted). Without any of them the ids are row numbers.
   * folds.json is {"folds": [{"train_idx": [...], "inner_val_idx": [...],
     "test_idx": [...]}, ...]}. A bare list, or a dict keyed "0".."4", also
     works, and the shorter keys "train"/"inner_val"/"test" are accepted.
@@ -22,6 +23,7 @@ Assumptions (adapt load_cache / load_folds if your files differ):
 """
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 
@@ -58,6 +60,12 @@ _MASK63 = (1 << 63) - 1
 # --------------------------------------------------------------------------- #
 # Cache and folds
 # --------------------------------------------------------------------------- #
+def _csv_has_id_column(path) -> bool:
+    """True if the CSV header contains an "id" column."""
+    with open(path, newline="", encoding="utf-8") as f:
+        return "id" in (csv.DictReader(f).fieldnames or [])
+
+
 def load_cache(cache_dir, mmap: bool = False):
     """Return (images uint8 [N,224,224,3], labels float32 [N,20], ids list[str])."""
     d = Path(cache_dir)
@@ -72,6 +80,9 @@ def load_cache(cache_dir, mmap: bool = False):
         ids = [str(i) for i in json.loads((d / "ids.json").read_text())]
     elif (d / "ids.txt").exists():
         ids = [s for s in (d / "ids.txt").read_text().splitlines() if s]
+    elif (d / "ids.csv").exists() and _csv_has_id_column(d / "ids.csv"):
+        with open(d / "ids.csv", newline="", encoding="utf-8") as f:
+            ids = [str(row["id"]) for row in csv.DictReader(f)]
     else:
         ids = [str(i) for i in range(len(images))]
     assert len(ids) == len(images), (len(ids), len(images))
