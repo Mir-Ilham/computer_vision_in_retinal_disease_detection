@@ -587,6 +587,7 @@ def run_fold(config: Dict[str, Any], fold: int, out_root: Any) -> Dict[str, Any]
         peak_gpu_mem_mb=float(peak), sec_per_epoch=float(np.mean([r["epoch_sec"] for r in hist])),
         epochs_run=len(hist), best_epoch=state["best_epoch"] + 1, best_val_ap=float(state["best_ap"]),
         best_val_ap_reloaded=float(reloaded_ap), early_stopped=bool(len(hist) < epochs),
+        best_inner_val_ap=float(state["best_ap"]),
         total_train_sec=float(sum(r["epoch_sec"] for r in hist)), n_resumes=state["n_resumes"],
         accum_steps=accum, steps_per_epoch=steps_per_epoch)
     if verbose:
